@@ -842,8 +842,13 @@ public class FileUtilsTestCase {
 
     private void createCircularSymLink(final File file) throws IOException {
         if (!FilenameUtils.isSystemWindows()) {
-            Runtime.getRuntime()
+            final Process process = Runtime.getRuntime()
                     .exec("ln -s " + file + "/.. " + file + "/cycle");
+            try {
+                process.waitFor();
+            } catch (final InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
         } else {
             try {
                 Runtime.getRuntime()
